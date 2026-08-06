@@ -35,7 +35,7 @@
         }
 
         header {
-            margin-bottom: 25px;
+            margin-bottom: 20px;
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -50,7 +50,7 @@
 
         .filter-container {
             display: flex;
-            gap: 10px;
+            gap: 8px;
             background: var(--card-bg);
             padding: 6px;
             border-radius: 12px;
@@ -77,11 +77,64 @@
         .filter-btn[data-target="user"].active { background-color: var(--user-color); }
         .filter-btn[data-target="husband"].active { background-color: var(--husband-color); }
         .filter-btn[data-target="daughter"].active { background-color: var(--daughter-color); }
-        .filter-btn[data-target="total"].active { background-color: var(--primary-color); }
+
+        /* 輸入框控制區 */
+        .inputs-card {
+            background: var(--card-bg);
+            padding: 18px 20px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .inputs-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .inputs-group {
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .input-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .input-item label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .input-item input {
+            width: 110px;
+            padding: 6px 10px;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--primary-color);
+            outline: none;
+        }
+
+        .input-item input:focus {
+            border-color: var(--user-color);
+        }
 
         .metrics-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
             gap: 20px;
             margin-bottom: 25px;
         }
@@ -92,11 +145,6 @@
             border-radius: 14px;
             box-shadow: 0 4px 12px rgba(0,0,0,0.03);
             border: 1px solid var(--border-color);
-            transition: transform 0.2s ease;
-        }
-
-        .metric-card:hover {
-            transform: translateY(-2px);
         }
 
         .metric-title {
@@ -200,7 +248,7 @@
     <header>
         <div>
             <h1>家庭資產與投資成長儀表板</h1>
-            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">目標：10 年達標 5,000 萬 TWD | 產假預備金規劃</p>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">目標：10 年達標 5,000 萬 TWD | 動態複利算股系統</p>
         </div>
 
         <div class="filter-container">
@@ -211,6 +259,25 @@
         </div>
     </header>
 
+    <!-- 每月投資金額設定區 -->
+    <div class="inputs-card">
+        <div class="inputs-title">⚙️ 每月定期定額投入設定 (未輸入則以預設策略計算)</div>
+        <div class="inputs-group">
+            <div class="input-item">
+                <label for="inp-user">我的投入:</label>
+                <input type="number" id="inp-user" placeholder="93000" value="93000">
+            </div>
+            <div class="input-item">
+                <label for="inp-husband">先生投入:</label>
+                <input type="number" id="inp-husband" placeholder="45000" value="45000">
+            </div>
+            <div class="input-item">
+                <label for="inp-daughter">女兒投入:</label>
+                <input type="number" id="inp-daughter" placeholder="10000" value="10000">
+            </div>
+        </div>
+    </div>
+
     <!-- 關鍵指標卡片區 -->
     <div class="metrics-grid">
         <div class="metric-card">
@@ -220,28 +287,28 @@
         </div>
 
         <div class="metric-card">
-            <div class="metric-title" id="lbl-invest-title">每月定期定額投入</div>
-            <div class="metric-value" id="val-monthly-invest">$157,000</div>
-            <div class="metric-sub" id="sub-invest-detail">全家每月持續投入金額</div>
+            <div class="metric-title" id="lbl-invest-title">每月定期定額投入合計</div>
+            <div class="metric-value" id="val-monthly-invest">$148,000</div>
+            <div class="metric-sub" id="sub-invest-detail">自動累積進入複利投資池</div>
         </div>
 
         <div class="metric-card">
             <div class="metric-title">預估年化報酬率 (CAGR)</div>
             <div class="metric-value" id="val-return-rate">7.5%</div>
-            <div class="metric-sub" id="sub-return-detail">基於歷史核心 ETF/台積電配置估算</div>
+            <div class="metric-sub">公式：(期初淨值 + 年投入) × (1 + r)</div>
         </div>
 
         <div class="metric-card">
-            <div class="metric-title">10 年資產複利預測 (含定額)</div>
-            <div class="metric-value" id="val-future-value">$54,210,000</div>
-            <div class="metric-sub" id="sub-future-detail">包含每月累積投資滾存</div>
+            <div class="metric-title">10 年資產複利預測 (2033)</div>
+            <div class="metric-value" id="val-future-value">$51,500,000</div>
+            <div class="metric-sub" id="sub-future-detail">根據即時投入金額滾存推算</div>
         </div>
     </div>
 
     <!-- 主圖表與詳細列表 -->
     <div class="dashboard-content">
         <div class="chart-card">
-            <div class="card-title" id="chart-title">資產成長趨勢與目標走勢 (TWD)</div>
+            <div class="card-title" id="chart-title">家庭資產成長與 10 年 5,000 萬目標走勢 (含年化 7.5% 複利)</div>
             <div class="chart-container">
                 <canvas id="assetChart"></canvas>
             </div>
@@ -269,19 +336,20 @@
     </footer>
 
     <script>
-        // 核心財務數據源 (Year 0 / 2026/08 Baseline)
-        const financialData = {
+        // 預設投資策略 fallback 數值
+        const DEFAULT_USER_INVEST = 93000;    // 6萬台股2330 + 1000美金VOO (~3.3萬TWD)
+        const DEFAULT_HUSBAND_INVEST = 45000; // 4萬2330 + 5千00646
+        const DEFAULT_DAUGHTER_INVEST = 10000; // 5千2330 + 5千00646
+
+        let currentTarget = 'total';
+
+        // 核心基準線數據 (Year 0 / 2026/08)
+        const baseData = {
             total: {
                 title: "家庭總資產 (含車)",
-                totalAssets: 15310341,
+                startValue: 15310341,
                 subAssets: "金融資產: $14,460,341 | 車輛: $850,000",
-                monthlyInvest: 157000,
-                subInvest: "本人: $102k | 先生: $45k | 女兒: $10k",
-                returnRate: "7.5%",
-                futureValue: 54210000,
-                subFuture: "包含全家月投資累積滾存",
-                chartTitle: "家庭資產成長與 10 年 5,000 萬目標走勢",
-                chartData: [15310341, 18500000, 22200000, 26500000, 31500000, 37200000, 43800000, 51500000],
+                rate: 0.075,
                 items: [
                     { name: "國泰/合庫/中信/台銀活存", owner: "個人", ownerClass: "badge-user", val: 1526169 },
                     { name: "股票/基金 (台積電/VOO等)", owner: "個人", ownerClass: "badge-user", val: 3208831 },
@@ -292,15 +360,9 @@
             },
             user: {
                 title: "我的個人資產",
-                totalAssets: 4735000,
+                startValue: 4735000,
                 subAssets: "存款: $1,526,169 | 股票: $3,208,831",
-                monthlyInvest: 102000,
-                subInvest: "台積電 $45k + 美股/ETF配置",
-                returnRate: "8.0%",
-                futureValue: 24800000,
-                subFuture: "個人投資組合 10 年複利滾存",
-                chartTitle: "我的個人資產累積趨勢",
-                chartData: [4735000, 6200000, 7800000, 9600000, 11800000, 14300000, 17200000, 20500000],
+                rate: 0.08,
                 items: [
                     { name: "國泰台外幣活存", owner: "個人", ownerClass: "badge-user", val: 1180066 },
                     { name: "合作金庫銀行", owner: "個人", ownerClass: "badge-user", val: 268036 },
@@ -311,30 +373,18 @@
             },
             husband: {
                 title: "先生資產",
-                totalAssets: 9445000,
+                startValue: 9445000,
                 subAssets: "存款與股票/金融資產",
-                monthlyInvest: 45000,
-                subInvest: "每月固定台股/美股配置",
-                returnRate: "7.0%",
-                futureValue: 24100000,
-                subFuture: "先生資產 10 年複利預估",
-                chartTitle: "先生資產累積趨勢",
-                chartData: [9445000, 10800000, 12300000, 14000000, 16000000, 18200000, 20800000, 23700000],
+                rate: 0.07,
                 items: [
                     { name: "存款與金融股票投資", owner: "先生", ownerClass: "badge-husband", val: 9445000 }
                 ]
             },
             daughter: {
                 title: "女兒資產",
-                totalAssets: 280341,
+                startValue: 280341,
                 subAssets: "006208(658股)、00646(65股)、2330(50股)",
-                monthlyInvest: 10000,
-                subInvest: "每月8號扣款 (00646 $5k + 2330 $5k)",
-                returnRate: "8.5%",
-                futureValue: 3250000,
-                subFuture: "女兒教育基金 10 年滾存預估",
-                chartTitle: "女兒教育基金成長趨勢",
-                chartData: [280341, 420000, 580000, 760000, 970000, 1220000, 1510000, 1850000],
+                rate: 0.085,
                 items: [
                     { name: "富邦台50 (006208)", owner: "女兒", ownerClass: "badge-daughter", val: 156242 },
                     { name: "台積電 (2330)", owner: "女兒", ownerClass: "badge-daughter", val: 119000 },
@@ -343,6 +393,31 @@
             }
         };
 
+        // 讀取輸入框金額，若無輸入則帶入預設值
+        function getInvestAmounts() {
+            let u = parseFloat(document.getElementById('inp-user').value);
+            let h = parseFloat(document.getElementById('inp-husband').value);
+            let d = parseFloat(document.getElementById('inp-daughter').value);
+
+            return {
+                user: isNaN(u) ? DEFAULT_USER_INVEST : u,
+                husband: isNaN(h) ? DEFAULT_HUSBAND_INVEST : h,
+                daughter: isNaN(d) ? DEFAULT_DAUGHTER_INVEST : d
+            };
+        }
+
+        // 核心複利計算函數 (計算 8 年走勢: 2026 ~ 2033)
+        function calculateCompoundProjection(startVal, monthlyInvest, annualRate) {
+            let yearsData = [startVal];
+            let current = startVal;
+            for (let i = 1; i <= 7; i++) {
+                // (期初 + 年投入) × (1 + 年化報酬率)
+                current = (current + (monthlyInvest * 12)) * (1 + annualRate);
+                yearsData.push(Math.round(current));
+            }
+            return yearsData;
+        }
+
         // Chart.js 圖表初始化
         const ctx = document.getElementById('assetChart').getContext('2d');
         let assetChart = new Chart(ctx, {
@@ -350,8 +425,8 @@
             data: {
                 labels: ['2026 (Year 0)', '2027', '2028', '2029', '2030', '2031', '2032', '2033'],
                 datasets: [{
-                    label: '資產預估走勢',
-                    data: financialData.total.chartData,
+                    label: '複利預估走勢',
+                    data: [],
                     borderColor: '#2c3e50',
                     backgroundColor: 'rgba(44, 62, 80, 0.05)',
                     borderWidth: 3,
@@ -378,47 +453,47 @@
             }
         });
 
-        // 格式化數字為千分位貨幣
         function formatCurrency(val) {
-            return '$' + val.toLocaleString('zh-TW');
+            return '$' + Math.round(val).toLocaleString('zh-TW');
         }
 
-        // 更新視圖函數
-        function updateDashboard(target) {
-            const data = financialData[target];
+        // 重新繪製與計算畫面
+        function renderDashboard() {
+            const invests = getInvestAmounts();
+            const targetData = baseData[currentTarget];
 
-            // 更新 DOM 卡片文字
-            document.getElementById('lbl-assets-title').innerText = data.title;
-            document.getElementById('val-total-assets').innerText = formatCurrency(data.totalAssets);
-            document.getElementById('sub-assets-detail').innerText = data.subAssets;
+            let activeInvest = 0;
+            if (currentTarget === 'total') activeInvest = invests.user + invests.husband + invests.daughter;
+            else if (currentTarget === 'user') activeInvest = invests.user;
+            else if (currentTarget === 'husband') activeInvest = invests.husband;
+            else if (currentTarget === 'daughter') activeInvest = invests.daughter;
 
-            document.getElementById('val-monthly-invest').innerText = formatCurrency(data.monthlyInvest);
-            document.getElementById('sub-invest-detail').innerText = data.subInvest;
+            // 進行複利動態試算
+            const projection = calculateCompoundProjection(targetData.startValue, activeInvest, targetData.rate);
+            const futureVal = projection[projection.length - 1];
 
-            document.getElementById('val-return-rate').innerText = data.returnRate;
+            // 更新指標卡片
+            document.getElementById('lbl-assets-title').innerText = targetData.title;
+            document.getElementById('val-total-assets').innerText = formatCurrency(targetData.startValue);
+            document.getElementById('sub-assets-detail').innerText = targetData.subAssets;
 
-            document.getElementById('val-future-value').innerText = formatCurrency(data.futureValue);
-            document.getElementById('sub-future-detail').innerText = data.subFuture;
+            document.getElementById('val-monthly-invest').innerText = formatCurrency(activeInvest);
+            document.getElementById('val-return-rate').innerText = (targetData.rate * 100).toFixed(1) + '%';
+            document.getElementById('val-future-value').innerText = formatCurrency(futureVal);
 
-            document.getElementById('chart-title').innerText = data.chartTitle;
+            document.getElementById('chart-title').innerText = `${targetData.title} 成長預測走勢 (以年化 ${(targetData.rate * 100).toFixed(1)}% 複利試算)`;
 
             // 更新圖表顏色與數據
-            let colorMap = {
-                total: '#2c3e50',
-                user: '#3498db',
-                husband: '#e67e22',
-                daughter: '#9b59b6'
-            };
-
-            assetChart.data.datasets[0].data = data.chartData;
-            assetChart.data.datasets[0].borderColor = colorMap[target];
-            assetChart.data.datasets[0].backgroundColor = colorMap[target] + '15';
+            let colorMap = { total: '#2c3e50', user: '#3498db', husband: '#e67e22', daughter: '#9b59b6' };
+            assetChart.data.datasets[0].data = projection;
+            assetChart.data.datasets[0].borderColor = colorMap[currentTarget];
+            assetChart.data.datasets[0].backgroundColor = colorMap[currentTarget] + '15';
             assetChart.update();
 
             // 更新資產明細表格
             const tbody = document.getElementById('asset-table-body');
             tbody.innerHTML = '';
-            data.items.forEach(item => {
+            targetData.items.forEach(item => {
                 let tr = document.createElement('tr');
                 tr.innerHTML = `
                     <td>${item.name}</td>
@@ -429,17 +504,23 @@
             });
         }
 
-        // 綁定篩選按鈕事件
+        // 綁定篩選按鈕點擊事件
         document.querySelectorAll('.filter-btn').forEach(btn => {
             btn.addEventListener('click', function() {
                 document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
                 this.classList.add('active');
-                updateDashboard(this.getAttribute('data-target'));
+                currentTarget = this.getAttribute('data-target');
+                renderDashboard();
             });
         });
 
-        // 頁面初次載入
-        updateDashboard('total');
+        // 綁定輸入框即時觸發事件
+        ['inp-user', 'inp-husband', 'inp-daughter'].forEach(id => {
+            document.getElementById(id).addEventListener('input', renderDashboard);
+        });
+
+        // 頁面初次渲染
+        renderDashboard();
     </script>
 </body>
 </html>
