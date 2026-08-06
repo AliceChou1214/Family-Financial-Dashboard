@@ -1,123 +1,149 @@
-
 <!DOCTYPE html>
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <title>家庭資產追蹤與 10 年 5000 萬目標儀表板</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>家庭資產與投資成長儀表板 | Family Financial Dashboard</title>
     <!-- Chart.js CDN -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         :root {
-            --bg-color: #f8fafc;
+            --bg-color: #f4f7f6;
             --card-bg: #ffffff;
-            --primary: #1e3a8a;
-            --primary-light: #3b82f6;
-            --text-dark: #0f172a;
-            --text-muted: #64748b;
-            --border-color: #e2e8f0;
-            --accent-green: #10b981;
+            --primary-color: #2c3e50;
+            --user-color: #3498db;
+            --husband-color: #e67e22;
+            --daughter-color: #9b59b6;
+            --text-main: #333333;
+            --text-muted: #7f8c8d;
+            --border-color: #e1e8ed;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
         }
 
         body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "PingFang TC", "Microsoft JhengHei", sans-serif;
             background-color: var(--bg-color);
-            color: var(--text-dark);
-            margin: 0;
-            padding: 24px;
-        }
-
-        .container {
+            color: var(--text-main);
+            padding: 20px;
             max-width: 1200px;
             margin: 0 auto;
         }
 
         header {
-            margin-bottom: 24px;
-            border-bottom: 2px solid var(--border-color);
-            padding-bottom: 16px;
+            margin-bottom: 25px;
             display: flex;
             justify-content: space-between;
-            align-items: flex-end;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
         }
 
         h1 {
             font-size: 24px;
-            color: var(--primary);
-            margin: 0 0 8px 0;
+            color: var(--primary-color);
         }
 
-        .subtitle {
-            color: var(--text-muted);
+        .filter-container {
+            display: flex;
+            gap: 10px;
+            background: var(--card-bg);
+            padding: 6px;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .filter-btn {
+            border: none;
+            background: transparent;
+            padding: 8px 16px;
             font-size: 14px;
-            margin: 0;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            color: var(--text-muted);
+            transition: all 0.2s ease;
         }
 
-        /* KPI Cards */
-        .kpi-grid {
+        .filter-btn.active {
+            background-color: var(--primary-color);
+            color: #ffffff;
+        }
+
+        .filter-btn[data-target="user"].active { background-color: var(--user-color); }
+        .filter-btn[data-target="husband"].active { background-color: var(--husband-color); }
+        .filter-btn[data-target="daughter"].active { background-color: var(--daughter-color); }
+        .filter-btn[data-target="total"].active { background-color: var(--primary-color); }
+
+        .metrics-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-            gap: 16px;
-            margin-bottom: 24px;
+            gap: 20px;
+            margin-bottom: 25px;
         }
 
-        .kpi-card {
+        .metric-card {
             background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s ease;
         }
 
-        .kpi-title {
+        .metric-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .metric-title {
             font-size: 13px;
             color: var(--text-muted);
-            font-weight: 600;
             margin-bottom: 8px;
-        }
-
-        .kpi-value {
-            font-size: 28px;
-            font-weight: 700;
-            color: var(--text-dark);
-        }
-
-        .kpi-sub {
-            font-size: 12px;
-            color: var(--accent-green);
-            margin-top: 6px;
             font-weight: 500;
         }
 
-        /* Main Content Grid */
-        .main-grid {
+        .metric-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 4px;
+        }
+
+        .metric-sub {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .dashboard-content {
             display: grid;
             grid-template-columns: 2fr 1fr;
-            gap: 24px;
-            margin-bottom: 24px;
+            gap: 20px;
+            margin-bottom: 25px;
         }
 
         @media (max-width: 900px) {
-            .main-grid {
+            .dashboard-content {
                 grid-template-columns: 1fr;
             }
         }
 
-        .card {
+        .chart-card, .table-card {
             background: var(--card-bg);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
             padding: 20px;
-            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid var(--border-color);
         }
 
         .card-title {
             font-size: 16px;
-            font-weight: 700;
-            color: var(--primary);
-            margin-bottom: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-bottom: 15px;
         }
 
         .chart-container {
@@ -126,266 +152,294 @@
             width: 100%;
         }
 
-        /* Table Styling */
-        .table-responsive {
-            overflow-x: auto;
-        }
-
         table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 13px;
+            font-size: 14px;
+        }
+
+        th, td {
+            padding: 12px 10px;
             text-align: left;
+            border-bottom: 1px solid var(--border-color);
         }
 
         th {
-            background-color: #f1f5f9;
-            color: var(--text-dark);
-            padding: 12px;
+            color: var(--text-muted);
             font-weight: 600;
-            border-bottom: 2px solid var(--border-color);
-            white-space: nowrap;
+            font-size: 12px;
+            background: #fafbfc;
         }
 
-        td {
-            padding: 10px 12px;
-            border-bottom: 1px solid var(--border-color);
-            white-space: nowrap;
+        .text-right {
+            text-align: right;
         }
 
-        tr:hover td {
-            background-color: #f8fafc;
-        }
-
-        .highlight-row {
-            background-color: #eff6ff;
-            font-weight: bold;
-        }
-
-        .btn-add {
-            background-color: var(--primary-light);
-            color: white;
-            border: none;
-            padding: 8px 16px;
+        .badge {
+            display: inline-block;
+            padding: 3px 8px;
             border-radius: 6px;
-            font-size: 13px;
+            font-size: 11px;
             font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
         }
 
-        .btn-add:hover {
-            background-color: var(--primary);
+        .badge-user { background: #ebf5fb; color: var(--user-color); }
+        .badge-husband { background: #fef5e7; color: var(--husband-color); }
+        .badge-daughter { background: #f5ee8833; color: var(--daughter-color); }
+
+        footer {
+            text-align: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 30px;
         }
     </style>
 </head>
 <body>
 
-<div class="container">
     <header>
         <div>
-            <h1>🏆 家庭資產追蹤與 10 年 5000 萬目標儀表板</h1>
-            <p class="subtitle">自動聯動每月數據與 5 年/10 年資產累積複利趨勢線</p>
+            <h1>家庭資產與投資成長儀表板</h1>
+            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;">目標：10 年達標 5,000 萬 TWD | 產假預備金規劃</p>
         </div>
-        <button class="btn-add" onclick="alert('提示：您可以直接將每月截圖傳給 Gemini，將輸出的最新數據新增至原始碼的月份陣列中！')">+ 新增月份數據</button>
+
+        <div class="filter-container">
+            <button class="filter-btn active" data-target="total">總家庭資產</button>
+            <button class="filter-btn" data-target="user">我的資產</button>
+            <button class="filter-btn" data-target="husband">先生資產</button>
+            <button class="filter-btn" data-target="daughter">女兒資產</button>
+        </div>
     </header>
 
-    <!-- KPI Summary -->
-    <div class="kpi-grid">
-        <div class="kpi-card">
-            <div class="kpi-title">最新家庭總淨值 (含車)</div>
-            <div class="kpi-value" id="totalNetWorth">$15,030,000</div>
-            <div class="kpi-sub">基線已建立 (Year 0)</div>
+    <!-- 關鍵指標卡片區 -->
+    <div class="metrics-grid">
+        <div class="metric-card">
+            <div class="metric-title" id="lbl-assets-title">家庭總資產 (含車)</div>
+            <div class="metric-value" id="val-total-assets">$15,310,341</div>
+            <div class="metric-sub" id="sub-assets-detail">金融資產: $14,460,341 | 車輛: $850,000</div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-title">金融資產總額 (不含車)</div>
-            <div class="kpi-value" id="financialAsset">$14,180,000</div>
-            <div class="kpi-sub">個人 $4.735M | 先生 $9.445M</div>
+
+        <div class="metric-card">
+            <div class="metric-title" id="lbl-invest-title">每月定期定額投入</div>
+            <div class="metric-value" id="val-monthly-invest">$157,000</div>
+            <div class="metric-sub" id="sub-invest-detail">全家每月持續投入金額</div>
         </div>
-        <div class="kpi-card">
-            <div class="kpi-title">5000 萬目標達成率</div>
-            <div class="kpi-value" id="progressPct">30.1%</div>
-            <div class="kpi-sub">距離目標尚差 $34.97M</div>
+
+        <div class="metric-card">
+            <div class="metric-title">預估年化報酬率 (CAGR)</div>
+            <div class="metric-value" id="val-return-rate">7.5%</div>
+            <div class="metric-sub" id="sub-return-detail">基於歷史核心 ETF/台積電配置估算</div>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-title">10 年資產複利預測 (含定額)</div>
+            <div class="metric-value" id="val-future-value">$54,210,000</div>
+            <div class="metric-sub" id="sub-future-detail">包含每月累積投資滾存</div>
         </div>
     </div>
 
-    <!-- Charts Section -->
-    <div class="main-grid">
-        <div class="card">
-            <div class="card-title">
-                📈 資產成長趨勢與複利推演
-            </div>
+    <!-- 主圖表與詳細列表 -->
+    <div class="dashboard-content">
+        <div class="chart-card">
+            <div class="card-title" id="chart-title">資產成長趨勢與目標走勢 (TWD)</div>
             <div class="chart-container">
-                <canvas id="growthChart"></canvas>
+                <canvas id="assetChart"></canvas>
             </div>
         </div>
-        <div class="card">
-            <div class="card-title">
-                🍰 當前資產配置比例
-            </div>
-            <div class="chart-container">
-                <canvas id="allocationChart"></canvas>
-            </div>
-        </div>
-    </div>
 
-    <!-- Data Table -->
-    <div class="card">
-        <div class="card-title">
-            📋 月度資產明細紀錄表 (時間軸橫向延伸)
-        </div>
-        <div class="table-responsive">
-            <table id="assetTable">
+        <div class="table-card">
+            <div class="card-title">資產組合配置明細</div>
+            <table>
                 <thead>
-                    <tr id="tableHeader">
-                        <th>分類</th>
-                        <th>項目 / 帳戶</th>
+                    <tr>
+                        <th>項目</th>
                         <th>持有者</th>
-                        <th>類別</th>
-                        <th>2026/08 (Year 0)</th>
+                        <th class="text-right">金額 (TWD)</th>
                     </tr>
                 </thead>
-                <tbody id="tableBody">
-                    <!-- Data rendered via JS -->
+                <tbody id="asset-table-body">
+                    <!-- JS 動態渲染 -->
                 </tbody>
             </table>
         </div>
     </div>
-</div>
 
-<script>
-    // 1. 原始資料庫 (以時間軸橫向擴充)
-    const months = ["2026/08 (Year 0)"];
-    
-    const assetData = [
-        { category: "個人資產", item: "國泰台外幣活存", owner: "個人", type: "現金存款", values: [1180066] },
-        { category: "個人資產", item: "合作金庫銀行", owner: "個人", type: "現金存款", values: [268036] },
-        { category: "個人資產", item: "中國信託活存", owner: "個人", type: "現金存款", values: [11528] },
-        { category: "個人資產", item: "台灣銀行存款", owner: "個人", type: "現金存款", values: [66539] },
-        { category: "個人資產", item: "股票/基金投資", owner: "個人", type: "證券投資", values: [3208831] },
-        { category: "配偶資產", item: "金融資產/投資", owner: "先生", type: "金融資產", values: [9445000] },
-        { category: "資產總覽", item: "家用車輛殘值", owner: "家庭", type: "實物資產", values: [850000] }
-    ];
+    <footer>
+        Family Financial Dashboard &bull; 自動化趨勢紀錄與複利追蹤
+    </footer>
 
-    // 2. 渲染表格
-    function renderTable() {
-        const headerRow = document.getElementById("tableHeader");
-        const tbody = document.getElementById("tableBody");
-
-        // 計算各月份加總
-        let personalSubtotals = months.map((_, i) => 0);
-        let spouseSubtotals = months.map((_, i) => 0);
-        let financialTotals = months.map((_, i) => 0);
-        let grandTotals = months.map((_, i) => 0);
-
-        assetData.forEach(row => {
-            row.values.forEach((v, i) => {
-                if (row.owner === "個人") personalSubtotals[i] += v;
-                if (row.owner === "先生") spouseSubtotals[i] += v;
-                if (row.type !== "實物資產") financialTotals[i] += v;
-                grandTotals[i] += v;
-            });
-        });
-
-        // 建立 Body HTML
-        let html = "";
-        assetData.forEach(row => {
-            html += `<tr>
-                <td>${row.category}</td>
-                <td>${row.item}</td>
-                <td>${row.owner}</td>
-                <td>${row.type}</td>
-                ${row.values.map(v => `<td>$${v.toLocaleString()}</td>`).join('')}
-            </tr>`;
-        });
-
-        // 加入小計列
-        html += `<tr class="highlight-row">
-            <td colspan="4">個人小計 (不含車)</td>
-            ${personalSubtotals.map(v => `<td>$${v.toLocaleString()}</td>`).join('')}
-        </tr>`;
-        html += `<tr class="highlight-row">
-            <td colspan="4">先生小計 (不含車)</td>
-            ${spouseSubtotals.map(v => `<td>$${v.toLocaleString()}</td>`).join('')}
-        </tr>`;
-        html += `<tr class="highlight-row" style="background-color: #dbeafe;">
-            <td colspan="4">家庭資產總計 (含車輛總淨值)</td>
-            ${grandTotals.map(v => `<td>$${v.toLocaleString()}</td>`).join('')}
-        </tr>`;
-
-        tbody.innerHTML = html;
-    }
-
-    // 3. 繪製趨勢折線圖
-    function initTrendChart() {
-        const ctx = document.getElementById('growthChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'line',
-            data: {
-                labels: ['Year 0 (現在)', 'Year 1', 'Year 2 (育嬰假)', 'Year 3', 'Year 4', 'Year 5 (目標買房)', 'Year 10 (目標5000萬)'],
-                datasets: [
-                    {
-                        label: '實際紀錄資產 (含車)',
-                        data: [15.03, null, null, null, null, null, null],
-                        borderColor: '#10b981',
-                        backgroundColor: '#10b981',
-                        borderWidth: 3,
-                        pointRadius: 6
-                    },
-                    {
-                        label: '預估複利成長軌跡 (8%年化)',
-                        data: [15.03, 17.14, 19.68, 23.11, 26.82, 30.82, 50.00],
-                        borderColor: '#3b82f6',
-                        borderDash: [5, 5],
-                        fill: false,
-                        tension: 0.2
-                    }
+    <script>
+        // 核心財務數據源 (Year 0 / 2026/08 Baseline)
+        const financialData = {
+            total: {
+                title: "家庭總資產 (含車)",
+                totalAssets: 15310341,
+                subAssets: "金融資產: $14,460,341 | 車輛: $850,000",
+                monthlyInvest: 157000,
+                subInvest: "本人: $102k | 先生: $45k | 女兒: $10k",
+                returnRate: "7.5%",
+                futureValue: 54210000,
+                subFuture: "包含全家月投資累積滾存",
+                chartTitle: "家庭資產成長與 10 年 5,000 萬目標走勢",
+                chartData: [15310341, 18500000, 22200000, 26500000, 31500000, 37200000, 43800000, 51500000],
+                items: [
+                    { name: "國泰/合庫/中信/台銀活存", owner: "個人", ownerClass: "badge-user", val: 1526169 },
+                    { name: "股票/基金 (台積電/VOO等)", owner: "個人", ownerClass: "badge-user", val: 3208831 },
+                    { name: "存款與股票投資部位", owner: "先生", ownerClass: "badge-husband", val: 9445000 },
+                    { name: "證券投資 (006208/2330等)", owner: "女兒", ownerClass: "badge-daughter", val: 280341 },
+                    { name: "家用車輛殘值", owner: "家庭", ownerClass: "", val: 850000 }
                 ]
             },
-            options: {
-                responsive: true,
-                maintainAspectRatio: false,
-                plugins: {
-                    legend: { position: 'bottom' }
-                },
-                scales: {
-                    y: {
-                        title: { display: true, text: '金額 (百萬 TWD)' },
-                        min: 10,
-                        max: 55
-                    }
-                }
+            user: {
+                title: "我的個人資產",
+                totalAssets: 4735000,
+                subAssets: "存款: $1,526,169 | 股票: $3,208,831",
+                monthlyInvest: 102000,
+                subInvest: "台積電 $45k + 美股/ETF配置",
+                returnRate: "8.0%",
+                futureValue: 24800000,
+                subFuture: "個人投資組合 10 年複利滾存",
+                chartTitle: "我的個人資產累積趨勢",
+                chartData: [4735000, 6200000, 7800000, 9600000, 11800000, 14300000, 17200000, 20500000],
+                items: [
+                    { name: "國泰台外幣活存", owner: "個人", ownerClass: "badge-user", val: 1180066 },
+                    { name: "合作金庫銀行", owner: "個人", ownerClass: "badge-user", val: 268036 },
+                    { name: "中國信託活存", owner: "個人", ownerClass: "badge-user", val: 11528 },
+                    { name: "台灣銀行存款", owner: "個人", ownerClass: "badge-user", val: 66539 },
+                    { name: "股票/基金投資 (2330/VOO)", owner: "個人", ownerClass: "badge-user", val: 3208831 }
+                ]
+            },
+            husband: {
+                title: "先生資產",
+                totalAssets: 9445000,
+                subAssets: "存款與股票/金融資產",
+                monthlyInvest: 45000,
+                subInvest: "每月固定台股/美股配置",
+                returnRate: "7.0%",
+                futureValue: 24100000,
+                subFuture: "先生資產 10 年複利預估",
+                chartTitle: "先生資產累積趨勢",
+                chartData: [9445000, 10800000, 12300000, 14000000, 16000000, 18200000, 20800000, 23700000],
+                items: [
+                    { name: "存款與金融股票投資", owner: "先生", ownerClass: "badge-husband", val: 9445000 }
+                ]
+            },
+            daughter: {
+                title: "女兒資產",
+                totalAssets: 280341,
+                subAssets: "006208(658股)、00646(65股)、2330(50股)",
+                monthlyInvest: 10000,
+                subInvest: "每月8號扣款 (00646 $5k + 2330 $5k)",
+                returnRate: "8.5%",
+                futureValue: 3250000,
+                subFuture: "女兒教育基金 10 年滾存預估",
+                chartTitle: "女兒教育基金成長趨勢",
+                chartData: [280341, 420000, 580000, 760000, 970000, 1220000, 1510000, 1850000],
+                items: [
+                    { name: "富邦台50 (006208)", owner: "女兒", ownerClass: "badge-daughter", val: 156242 },
+                    { name: "台積電 (2330)", owner: "女兒", ownerClass: "badge-daughter", val: 119000 },
+                    { name: "元大S&P500 (00646)", owner: "女兒", ownerClass: "badge-daughter", val: 5099 }
+                ]
             }
-        });
-    }
+        };
 
-    // 4. 繪製資產配置圓餅圖
-    function initAllocationChart() {
-        const ctx = document.getElementById('allocationChart').getContext('2d');
-        new Chart(ctx, {
-            type: 'doughnut',
+        // Chart.js 圖表初始化
+        const ctx = document.getElementById('assetChart').getContext('2d');
+        let assetChart = new Chart(ctx, {
+            type: 'line',
             data: {
-                labels: ['個人現金存款', '個人股票/基金', '先生金融資產', '家用車輛殘值'],
+                labels: ['2026 (Year 0)', '2027', '2028', '2029', '2030', '2031', '2032', '2033'],
                 datasets: [{
-                    data: [1526169, 3208831, 9445000, 850000],
-                    backgroundColor: ['#60a5fa', '#2563eb', '#1e3a8a', '#94a3b8']
+                    label: '資產預估走勢',
+                    data: financialData.total.chartData,
+                    borderColor: '#2c3e50',
+                    backgroundColor: 'rgba(44, 62, 80, 0.05)',
+                    borderWidth: 3,
+                    fill: true,
+                    tension: 0.3
                 }]
             },
             options: {
                 responsive: true,
                 maintainAspectRatio: false,
                 plugins: {
-                    legend: { position: 'bottom' }
+                    legend: { display: false }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: false,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + (value / 10000).toFixed(0) + '萬';
+                            }
+                        }
+                    }
                 }
             }
         });
-    }
 
-    // 初始化執行
-    renderTable();
-    initTrendChart();
-    initAllocationChart();
-</script>
+        // 格式化數字為千分位貨幣
+        function formatCurrency(val) {
+            return '$' + val.toLocaleString('zh-TW');
+        }
 
+        // 更新視圖函數
+        function updateDashboard(target) {
+            const data = financialData[target];
+
+            // 更新 DOM 卡片文字
+            document.getElementById('lbl-assets-title').innerText = data.title;
+            document.getElementById('val-total-assets').innerText = formatCurrency(data.totalAssets);
+            document.getElementById('sub-assets-detail').innerText = data.subAssets;
+
+            document.getElementById('val-monthly-invest').innerText = formatCurrency(data.monthlyInvest);
+            document.getElementById('sub-invest-detail').innerText = data.subInvest;
+
+            document.getElementById('val-return-rate').innerText = data.returnRate;
+
+            document.getElementById('val-future-value').innerText = formatCurrency(data.futureValue);
+            document.getElementById('sub-future-detail').innerText = data.subFuture;
+
+            document.getElementById('chart-title').innerText = data.chartTitle;
+
+            // 更新圖表顏色與數據
+            let colorMap = {
+                total: '#2c3e50',
+                user: '#3498db',
+                husband: '#e67e22',
+                daughter: '#9b59b6'
+            };
+
+            assetChart.data.datasets[0].data = data.chartData;
+            assetChart.data.datasets[0].borderColor = colorMap[target];
+            assetChart.data.datasets[0].backgroundColor = colorMap[target] + '15';
+            assetChart.update();
+
+            // 更新資產明細表格
+            const tbody = document.getElementById('asset-table-body');
+            tbody.innerHTML = '';
+            data.items.forEach(item => {
+                let tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td>${item.name}</td>
+                    <td><span class="badge ${item.ownerClass}">${item.owner}</span></td>
+                    <td class="text-right" style="font-weight:600;">${formatCurrency(item.val)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // 綁定篩選按鈕事件
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                updateDashboard(this.getAttribute('data-target'));
+            });
+        });
+
+        // 頁面初次載入
+        updateDashboard('total');
+    </script>
 </body>
 </html>
